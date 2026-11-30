@@ -1398,6 +1398,45 @@
         .logout-btn {
             font-size: 15px;
         }
+
+        /* ADMIN DASHBOARD RESPONSIVE REWORK */
+        :root { --gap: clamp(12px, 1.5vw, 22px); --card-radius: 24px; --inner-radius: 18px; }
+        body { padding: clamp(12px, 2vw, 32px) clamp(10px, 2vw, 28px) 48px; }
+        .dashboard { max-width: 1440px; width: min(100%, 1440px); gap: clamp(14px, 1.6vw, 24px); }
+        .header { width:100%; padding: clamp(14px, 1.6vw, 22px) clamp(16px, 2vw, 28px); border-radius:var(--card-radius); }
+        .header-brand { font-size:clamp(1.15rem, 2vw, 1.65rem); }
+        .map-card { width:100%; height:clamp(300px, 38vw, 520px); min-height:280px; border-radius:var(--card-radius); overflow:hidden; }
+        #map { width:100%; height:100%; min-height:inherit; }
+        .metrics-section { width:100%; }
+        .metrics-heading { font-size:clamp(.8rem, 1vw, .95rem); letter-spacing:.1em; }
+        .metrics-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:clamp(10px, 1.3vw, 18px); }
+        .metric-card { min-width:0; min-height:clamp(112px, 12vw, 150px); padding:clamp(14px, 1.5vw, 20px); border-radius:var(--inner-radius); }
+        .metric-top { flex-wrap:wrap; }
+        .metric-label { font-size:clamp(.7rem, .9vw, .85rem); }
+        .metric-value { font-size:clamp(1.15rem, 2.3vw, 2rem); overflow-wrap:anywhere; }
+        .metric-icon { width:clamp(34px, 3vw, 42px); height:clamp(34px, 3vw, 42px); }
+        .footer-actions { width:100%; }
+        .btn { min-height:48px; }
+        .god-glass, .metric-card, .map-card, .header { box-shadow:var(--shadow-layer-1),var(--shadow-layer-2),var(--shadow-layer-6); }
+        @media (min-width:700px) { .metrics-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+        @media (min-width:1100px) {
+          .dashboard { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); align-items:start; }
+          .header, .metrics-section, .footer-actions { grid-column:1 / -1; }
+          .map-card { grid-column:1 / -1; height:clamp(380px, 42vw, 560px); }
+          .metrics-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+        }
+        @media (min-width:1500px) { .metrics-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+        @media (max-width:420px) {
+          body { padding:10px 8px 28px; }
+          .dashboard { gap:12px; }
+          .header { padding:12px 14px; }
+          .map-card { height:280px; }
+          .metrics-grid { gap:8px; }
+          .metric-card { min-height:104px; padding:12px 10px; }
+          .metric-value { font-size:1.1rem; }
+          .metric-label { font-size:.68rem; }
+        }
+        @media (prefers-reduced-motion: reduce) { body::before { animation:none; } }
     </style>
 </head>
 <body>
