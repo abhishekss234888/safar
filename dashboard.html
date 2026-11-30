@@ -1004,7 +1004,8 @@
             box-shadow: var(--shadow-layer-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
         }
         .header { border-radius: 28px; padding: 10px 14px 10px 20px; }
-        .header-actions { gap: 8px; }
+        .header-actions { gap: 8px; width: 100%; }
+        .header-actions .status-badge { margin-right: auto; }
         .stat-card { animation: none; }
         .stat-icon { animation: none; }
 
@@ -1149,10 +1150,6 @@
 
         <!-- HEADER -->
         <header class="header">
-            <div class="header-brand">
-                <span class="brand-logo" aria-hidden="true"></span>
-                <span>SAFAR</span>
-            </div>
             <div class="header-actions">
                 <div class="status-badge" id="statusBadge" aria-live="polite">
                     <span class="live-dot"></span>
