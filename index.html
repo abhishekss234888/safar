@@ -1,1666 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#08051a">
-    <script>
-        /* Dark is the default. Only an explicit saved "light" choice turns it off. */
-        try { if (localStorage.getItem('safar-theme') !== 'light') document.documentElement.classList.add('pre-dark'); } catch (e) { document.documentElement.classList.add('pre-dark'); }
-    </script>
-    <title>SAFAR - The Guardian Tracker</title>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-    <link rel="preload" as="image" href="1000331403.jpg" fetchpriority="high">
-    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
-
-    <style>
-        /* ============================================================
-           DIVINE VARIABLES — THE COSMIC PALETTE
-           ============================================================ */
-        :root {
-            --primary: #6C5CE7;
-            --primary-light: #8B7CF7;
-            --primary-dark: #4A3DB8;
-            --primary-glow: rgba(108, 92, 231, 0.5);
-            --primary-super-glow: rgba(108, 92, 231, 0.2);
-
-            --secondary: #00CEC9;
-            --secondary-glow: rgba(0, 206, 201, 0.4);
-
-            --tertiary: #FD79A8;
-            --tertiary-glow: rgba(253, 121, 168, 0.4);
-
-            --success: #00B894;
-            --warning: #FDCB6E;
-            --danger: #FF7675;
-
-            /* Light Mode — Celestial */
-            --bg-primary: #EDEAF6;
-            --bg-secondary: #E4DFF2;
-            --bg-tertiary: #F5F0FF;
-
-            /* Liquid Glass */
-            --surface: rgba(255, 255, 255, 0.22);
-            --surface-hover: rgba(255, 255, 255, 0.48);
-            --surface-active: rgba(255, 255, 255, 0.70);
-            --surface-border: rgba(255, 255, 255, 0.50);
-            --surface-border-glow: rgba(255, 255, 255, 0.80);
-
-            /* Divine Shadows */
-            --shadow-layer-1: 0 2px 8px -2px rgba(108, 92, 231, 0.04);
-            --shadow-layer-2: 0 8px 32px -8px rgba(108, 92, 231, 0.08);
-            --shadow-layer-3: 0 20px 64px -16px rgba(108, 92, 231, 0.12);
-            --shadow-layer-4: 0 40px 96px -24px rgba(108, 92, 231, 0.16);
-            --shadow-layer-5: 0 60px 128px -32px rgba(108, 92, 231, 0.08);
-            --shadow-layer-6: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-            --shadow-layer-7: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
-
-            --text-primary: #14142A;
-            --text-secondary: #4A4A6A;
-            --text-tertiary: #6A6A8A;
-            --text-muted: #9A9ABA;
-
-            --ambient-1: rgba(108, 92, 231, 0.06);
-            --ambient-2: rgba(0, 206, 201, 0.04);
-            --ambient-3: rgba(253, 121, 168, 0.03);
-            --ambient-4: rgba(253, 203, 110, 0.02);
-            --ambient-5: rgba(108, 92, 231, 0.02);
-            --ambient-6: rgba(0, 206, 201, 0.015);
-
-            --card-radius: 36px;
-            --inner-radius: 22px;
-            --pill-radius: 50px;
-            --gap: 18px;
-
-            --font-display: 'Playfair Display', serif;
-            --font-body: 'Inter', sans-serif;
-
-            --scrollbar-thumb: #C0C0D8;
-            --scrollbar-track: transparent;
-        }
-
-        /* Dark Mode */
-        body.dark-mode,
-        html.pre-dark body {
-            --bg-primary: #060812;
-            --bg-secondary: #0A0D1A;
-            --bg-tertiary: #0E1122;
-            --surface: rgba(18, 22, 40, 0.35);
-            --surface-hover: rgba(28, 33, 56, 0.60);
-            --surface-active: rgba(38, 44, 68, 0.78);
-            --surface-border: rgba(255, 255, 255, 0.05);
-            --surface-border-glow: rgba(255, 255, 255, 0.12);
-            --shadow-layer-1: 0 2px 8px -2px rgba(0, 0, 0, 0.3);
-            --shadow-layer-2: 0 8px 32px -8px rgba(0, 0, 0, 0.4);
-            --shadow-layer-3: 0 20px 64px -16px rgba(0, 0, 0, 0.5);
-            --shadow-layer-4: 0 40px 96px -24px rgba(0, 0, 0, 0.6);
-            --shadow-layer-5: 0 60px 128px -32px rgba(0, 0, 0, 0.3);
-            --shadow-layer-6: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-            --shadow-layer-7: inset 0 -1px 0 rgba(255, 255, 255, 0.01);
-            --text-primary: #EAEAF4;
-            --text-secondary: #B0B0CC;
-            --text-tertiary: #8A8AAA;
-            --text-muted: #6A6A8A;
-            --ambient-1: rgba(108, 92, 231, 0.10);
-            --ambient-2: rgba(0, 206, 201, 0.06);
-            --ambient-3: rgba(253, 121, 168, 0.04);
-            --ambient-4: rgba(253, 203, 110, 0.03);
-            --ambient-5: rgba(108, 92, 231, 0.05);
-            --ambient-6: rgba(0, 206, 201, 0.025);
-            --scrollbar-thumb: #2A2A44;
-        }
-
-        /* ============================================================
-           BASE
-           ============================================================ */
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            font-family: var(--font-body);
-            background: #08051a url("1000331403.jpg") center / cover fixed no-repeat;
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 24px 14px 60px;
-            transition: color .25s ease;
-            position: relative;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-            isolation: isolate;
-        }
-
-        /* Static, GPU-friendly veil over the supplied purple background. */
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background: linear-gradient(180deg, rgba(5, 2, 18, .30), rgba(7, 3, 25, .62));
-        }
-
-        /* The supplied background image replaces the animated ambient layer.
-           Keeping this static avoids a full-page repaint every animation frame. */
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--scrollbar-track);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--scrollbar-thumb);
-            border-radius: 20px;
-            box-shadow: 0 0 40px var(--primary-glow);
-            transition: background 0.4s ease;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary);
-        }
-
-        /* ============================================================
-           DASHBOARD
-           ============================================================ */
-        .dashboard {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 480px;
-            display: flex;
-            flex-direction: column;
-            gap: var(--gap);
-        }
-
-        /* ============================================================
-           LIQUID GLASS
-           ============================================================ */
-        .god-glass {
-            backdrop-filter: blur(18px) saturate(1.6);
-            -webkit-backdrop-filter: blur(18px) saturate(1.6);
-            background: var(--surface);
-            border: 1px solid var(--surface-border);
-            box-shadow:
-                var(--shadow-layer-1),
-                var(--shadow-layer-2),
-                var(--shadow-layer-3),
-                var(--shadow-layer-4),
-                var(--shadow-layer-5),
-                var(--shadow-layer-6),
-                var(--shadow-layer-7);
-            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-            position: relative;
-            overflow: hidden;
-            isolation: isolate;
-        }
-
-        .god-glass::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            background:
-                radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.45) 0%, transparent 45%),
-                radial-gradient(circle at 85% 65%, rgba(255, 255, 255, 0.20) 0%, transparent 40%),
-                radial-gradient(circle at 45% 92%, rgba(255, 255, 255, 0.10) 0%, transparent 30%),
-                radial-gradient(circle at 70% 20%, rgba(108, 92, 231, 0.04) 0%, transparent 35%);
-            mix-blend-mode: overlay;
-            opacity: 0.75;
-            transition: opacity 0.8s ease, transform 0.8s ease;
-            z-index: 1;
-        }
-
-        @keyframes sheenDrift {
-            0%,
-            100% {
-                transform: translate(0, 0) scale(1);
-            }
-            33% {
-                transform: translate(2%, -1%) scale(1.02);
-            }
-            66% {
-                transform: translate(-1%, 2%) scale(0.98);
-            }
-        }
-
-        .god-glass::after {
-            content: '';
-            position: absolute;
-            inset: 2px;
-            border-radius: calc(var(--card-radius) - 2px);
-            pointer-events: none;
-            background:
-                linear-gradient(145deg,
-                    rgba(255, 255, 255, 0.20) 0%,
-                    transparent 25%,
-                    transparent 65%,
-                    rgba(255, 255, 255, 0.06) 85%,
-                    rgba(255, 255, 255, 0.12) 100%);
-            opacity: 0.5;
-            transition: opacity 0.6s ease;
-            z-index: 1;
-        }
-
-        .god-glass .chromatic-glow {
-            position: absolute;
-            inset: -2px;
-            border-radius: calc(var(--card-radius) + 2px);
-            pointer-events: none;
-            background:
-                radial-gradient(circle at 20% 30%, rgba(108, 92, 231, 0.04) 0%, transparent 50%),
-                radial-gradient(circle at 80% 70%, rgba(0, 206, 201, 0.03) 0%, transparent 45%),
-                radial-gradient(circle at 50% 50%, rgba(253, 121, 168, 0.02) 0%, transparent 35%);
-            opacity: 0.3;
-            z-index: 0;
-            transition: opacity 0.6s ease;
-            filter: blur(8px);
-        }
-
-        .god-glass:hover {
-            transform: translateY(-2px);
-            background: var(--surface-hover);
-            box-shadow:
-                0 4px 16px -4px rgba(108, 92, 231, 0.10),
-                0 16px 56px -12px rgba(108, 92, 231, 0.16),
-                0 32px 88px -20px rgba(108, 92, 231, 0.12),
-                0 56px 136px -28px rgba(108, 92, 231, 0.08),
-                0 80px 180px -36px rgba(108, 92, 231, 0.04),
-                var(--shadow-layer-6),
-                var(--shadow-layer-7);
-            border-color: var(--surface-border-glow);
-        }
-
-        .god-glass:hover::before {
-            opacity: 1;
-            transform: scale(1.04) translate(0, 0);
-        }
-
-        .god-glass:hover::after {
-            opacity: 0.8;
-        }
-
-        .god-glass:hover .chromatic-glow {
-            opacity: 0.6;
-        }
-
-        /* ============================================================
-           GLASS CARD
-           ============================================================ */
-        .glass-card {
-            border-radius: var(--card-radius);
-            padding: 22px 24px;
-            animation: divineReveal 1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-        }
-
-        @keyframes divineReveal {
-            0% {
-                opacity: 0;
-                transform: translateY(40px) scale(0.92) rotateX(8deg);
-                filter: blur(16px);
-            }
-            40% {
-                transform: translateY(-8px) scale(1.018) rotateX(-2deg);
-                filter: blur(0);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1) rotateX(0);
-                filter: blur(0);
-            }
-        }
-
-        /* ============================================================
-           HEADER
-           ============================================================ */
-        .header {
-            composes: god-glass;
-            position: sticky;
-            top: 14px;
-            z-index: 50;
-            border-radius: var(--card-radius);
-            padding: 14px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-family: var(--font-display);
-            font-weight: 900;
-            font-size: 1.4rem;
-            letter-spacing: -0.03em;
-            position: relative;
-        }
-
-        .header-brand i {
-            font-size: 1.5rem;
-            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--tertiary), var(--primary));
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: divineShift 5s ease-in-out infinite;
-        }
-
-        @keyframes divineShift {
-            0%,
-            100% {
-                background-position: 0% 50%;
-            }
-            25% {
-                background-position: 100% 0%;
-            }
-            50% {
-                background-position: 100% 100%;
-            }
-            75% {
-                background-position: 0% 100%;
-            }
-        }
-
-        .header-brand span {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 40px var(--primary-super-glow);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        /* ============================================================
-           STATUS BADGE
-           ============================================================ */
-        .status-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 18px 8px 12px;
-            border-radius: var(--pill-radius);
-            font-size: 0.7rem;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            background: rgba(0, 184, 148, 0.08);
-            color: var(--success);
-            border: 1px solid rgba(0, 184, 148, 0.12);
-            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-            white-space: nowrap;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .status-badge::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.10) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        .live-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--success);
-            animation: livePulse 1.2s ease-in-out infinite;
-            flex-shrink: 0;
-            transition: background 0.4s ease;
-            box-shadow: 0 0 30px var(--success);
-        }
-
-        @keyframes livePulse {
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 0.1;
-                transform: scale(0.3);
-            }
-        }
-
-        /* ============================================================
-           THEME TOGGLE
-           ============================================================ */
-        .theme-toggle {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            border: 1px solid var(--surface-border);
-            background: var(--surface);
-            backdrop-filter: blur(24px) saturate(2);
-            -webkit-backdrop-filter: blur(24px) saturate(2);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-            flex-shrink: 0;
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--shadow-layer-1), var(--shadow-layer-2);
-        }
-
-        .theme-toggle::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.50) 0%, transparent 55%);
-            pointer-events: none;
-            opacity: 0.5;
-            transition: opacity 0.4s ease;
-        }
-
-        .theme-toggle:hover {
-            transform: scale(1.15) rotate(15deg);
-            color: var(--primary);
-            border-color: var(--primary);
-            box-shadow: 0 0 60px var(--primary-glow), var(--shadow-layer-3), var(--shadow-layer-4);
-        }
-
-        .theme-toggle:active {
-            transform: scale(0.90);
-        }
-
-        .theme-toggle:hover::before {
-            opacity: 1;
-        }
-
-        /* ============================================================
-           MAP CARD — LEAFLET + OPENSTREETMAP
-           ============================================================ */
-        .map-card {
-            position: relative;
-            padding: 0;
-            height: 350px;
-            border-radius: var(--card-radius);
-            cursor: default;
-            overflow: hidden;
-            background: var(--bg-secondary);
-            transition: background 0.8s ease;
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-            border-radius: var(--card-radius);
-            background: #16102d;
-            contain: layout paint size;
-        }
-
-        .leaflet-tile {
-            image-rendering: auto;
-        }
-
-        /* Leaflet renderer tuned for quick interaction and minimal repaints. */
-        .leaflet-container {
-            font-family: var(--font-body);
-            background: #16102d;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .leaflet-tile-pane {
-            will-change: transform;
-        }
-
-        /* Kill default Leaflet chrome so it doesn't fight our glass UI */
-        .leaflet-control-attribution {
-            background: var(--surface) !important;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            color: var(--text-muted) !important;
-            border-radius: 8px 0 0 0;
-            font-size: 0.6rem !important;
-            padding: 2px 8px !important;
-        }
-        .leaflet-control-attribution a {
-            color: var(--text-tertiary) !important;
-        }
-
-        /* Zoom controls, restyled to match the dashboard's glass language */
-        .leaflet-control-zoom {
-            border: 1px solid var(--surface-border) !important;
-            border-radius: var(--inner-radius) !important;
-            overflow: hidden;
-            box-shadow: var(--shadow-layer-2), var(--shadow-layer-3) !important;
-            backdrop-filter: blur(24px) saturate(2);
-            -webkit-backdrop-filter: blur(24px) saturate(2);
-            margin: 14px !important;
-        }
-        .leaflet-control-zoom a {
-            background: var(--surface) !important;
-            color: var(--text-primary) !important;
-            width: 38px !important;
-            height: 38px !important;
-            line-height: 38px !important;
-            font-size: 1.1rem !important;
-            border: none !important;
-            transition: all 0.3s ease;
-        }
-        .leaflet-control-zoom a:first-child {
-            border-bottom: 1px solid var(--surface-border) !important;
-        }
-        .leaflet-control-zoom a:hover {
-            background: var(--surface-hover) !important;
-            color: var(--primary) !important;
-        }
-
-        /* Live-location overlay pill, top-left of the map */
-        .map-overlay {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            z-index: 500;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            pointer-events: none;
-        }
-
-        .map-overlay-pill {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 14px 7px 10px;
-            border-radius: var(--pill-radius);
-            background: var(--surface);
-            backdrop-filter: blur(24px) saturate(2);
-            -webkit-backdrop-filter: blur(24px) saturate(2);
-            border: 1px solid var(--surface-border);
-            box-shadow: var(--shadow-layer-2);
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.07em;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            width: fit-content;
-        }
-
-        .map-overlay-pill .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--success);
-            box-shadow: 0 0 12px var(--success);
-            animation: livePulse 1.2s ease-in-out infinite;
-            flex-shrink: 0;
-        }
-
-        .map-overlay-pill.gps-lost .dot {
-            background: var(--danger);
-            box-shadow: 0 0 12px var(--danger);
-            animation: none;
-        }
-
-        /* Center-on-bus control, bottom-right of the map */
-        .locate-btn {
-            position: absolute;
-            bottom: 14px;
-            right: 14px;
-            z-index: 500;
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            border: 1px solid var(--surface-border);
-            background: var(--surface);
-            backdrop-filter: blur(24px) saturate(2);
-            -webkit-backdrop-filter: blur(24px) saturate(2);
-            box-shadow: var(--shadow-layer-2), var(--shadow-layer-3);
-            color: var(--text-primary);
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .locate-btn:hover {
-            transform: scale(1.1);
-            color: var(--primary);
-            border-color: var(--primary);
-            box-shadow: 0 0 30px var(--primary-glow), var(--shadow-layer-3);
-        }
-        .locate-btn:active {
-            transform: scale(0.92);
-        }
-        .locate-btn.spinning i {
-            animation: locateSpin 0.8s linear infinite;
-        }
-        @keyframes locateSpin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Custom bus marker */
-        .bus-marker {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .bus-marker-ring {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: var(--primary-super-glow);
-            animation: busMarkerPulse 2.8s ease-out infinite;
-        }
-        .bus-marker-core {
-            position: relative;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, var(--primary), var(--primary-dark));
-            border: 2.5px solid #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 0.9rem;
-            box-shadow: 0 0 0 1px var(--primary), 0 4px 16px -2px rgba(108, 92, 231, 0.6), 0 0 24px var(--primary-glow);
-        }
-        @keyframes busMarkerPulse {
-            0% {
-                transform: scale(0.6);
-                opacity: 0.55;
-            }
-            100% {
-                transform: scale(2.2);
-                opacity: 0;
-            }
-        }
-
-        /* ============================================================
-           STATS ROW
-           ============================================================ */
-        .stats-row {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .stat-card {
-            composes: god-glass;
-            border-radius: var(--card-radius);
-            padding: 18px 16px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            cursor: default;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-3px) scale(1.01);
-            background: var(--surface-hover);
-        }
-
-        .stat-icon {
-            font-size: 1.3rem;
-            color: var(--primary);
-            transition: color 0.4s ease;
-            animation: iconFloat 3s ease-in-out infinite;
-        }
-
-        @keyframes iconFloat {
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-4px);
-            }
-        }
-
-        .stat-value {
-            font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-            transition: all 0.3s ease;
-            position: relative;
-        }
-
-        .warning-flash {
-            animation: speedWarning .45s ease-in-out 2;
-        }
-
-        @keyframes speedWarning {
-            50% { transform: scale(1.01); }
-        }
-
-        .stat-label {
-            font-size: 0.65rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-weight: 700;
-        }
-
-        /* ============================================================
-           FOOTER ACTIONS
-           ============================================================ */
-        .footer-actions {
-            display: flex;
-            gap: 12px;
-        }
-
-        .btn {
-            composes: god-glass;
-            flex: 1;
-            padding: 16px 20px;
-            border-radius: var(--pill-radius);
-            border: 1px solid var(--surface-border);
-            background: var(--surface);
-            cursor: pointer;
-            font-family: var(--font-body);
-            font-weight: 800;
-            font-size: 0.82rem;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: var(--shadow-layer-1), var(--shadow-layer-2);
-            letter-spacing: 0.02em;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.25) 0%, transparent 55%);
-            pointer-events: none;
-            opacity: 0.4;
-            transition: opacity 0.4s ease;
-        }
-
-        .btn:hover {
-            transform: translateY(-4px) scale(1.015);
-            background: var(--surface-hover);
-            box-shadow:
-                0 12px 48px -12px rgba(108, 92, 231, 0.20),
-                var(--shadow-layer-3),
-                var(--shadow-layer-4);
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .btn:hover::before {
-            opacity: 0.8;
-        }
-
-        .btn:active {
-            transform: scale(0.94);
-        }
-
-        .btn-primary {
-            background: linear-gradient(145deg, var(--primary), var(--primary-dark));
-            color: #fff;
-            border-color: var(--primary);
-            box-shadow:
-                0 8px 32px -8px rgba(108, 92, 231, 0.4),
-                var(--shadow-layer-3);
-        }
-
-        .btn-primary::before {
-            background: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.30) 0%, transparent 55%);
-        }
-
-        .btn-primary:hover {
-            background: linear-gradient(145deg, #5B4BD4, #4A3DB8);
-            color: #fff;
-            border-color: #5B4BD4;
-            box-shadow:
-                0 12px 48px -12px rgba(108, 92, 231, 0.5),
-                var(--shadow-layer-4);
-        }
-
-        /* ============================================================
-           RESPONSIVE
-           ============================================================ */
-        @media (min-width: 480px) {
-            .dashboard {
-                max-width: 480px;
-            }
-            .map-card {
-                height: 350px;
-            }
-            .stat-value {
-                font-size: 2.2rem;
-            }
-        }
-
-        @media (min-width: 768px) {
-            body {
-                padding: 36px 24px 70px;
-            }
-            .dashboard {
-                max-width: 540px;
-                gap: 20px;
-            }
-            .map-card {
-                height: 380px;
-            }
-            .stat-card {
-                padding: 22px 18px;
-            }
-            .stat-value {
-                font-size: 2.4rem;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .dashboard {
-                max-width: 580px;
-            }
-            .map-card {
-                height: 420px;
-            }
-            .stat-value {
-                font-size: 2.6rem;
-            }
-            .header-brand {
-                font-size: 1.6rem;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-
-        .btn:focus-visible,
-        .theme-toggle:focus-visible {
-            outline: 4px solid var(--primary);
-            outline-offset: 6px;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .stats-row-single {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        /* ============================================================
-           🔒 AUTH GATE — content stays hidden until Firebase confirms
-           the visitor is signed in. See the module script below for
-           the check (onAuthStateChanged) and the redirect to index.html.
-           ============================================================ */
-        body:not(.authed) .dashboard {
-            display: none;
-        }
-
-        #authGate {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 18px;
-            background: var(--bg-primary);
-            color: var(--text-secondary);
-            font-family: 'Inter', sans-serif;
-            transition: opacity .35s ease;
-        }
-        body.authed #authGate {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .auth-gate-spinner {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 3px solid var(--surface-border);
-            border-top-color: var(--primary);
-            animation: authGateSpin .8s linear infinite;
-        }
-        @keyframes authGateSpin {
-            to { transform: rotate(360deg); }
-        }
-        .auth-gate-text {
-            font-size: 13.5px;
-            font-weight: 600;
-            letter-spacing: .2px;
-            color: var(--text-tertiary);
-        }
-        .logout-btn {
-            font-size: 15px;
-        }
-
-        /* ============================================================
-           ACCOUNT MENU + ETA BAR (added)
-           ============================================================ */
-
-        .eta-card { border-radius: var(--card-radius); padding: 20px 24px; }
-        .eta-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-        .eta-time { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; color: var(--text-primary); }
-        .eta-sub { font-size: 13px; font-weight: 600; color: var(--text-tertiary); }
-        .eta-track { height: 12px; margin-top: 14px; border-radius: 999px; background: var(--surface-active); overflow: hidden; }
-        .eta-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width .8s ease; }
-        .eta-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-tertiary); }
-
-        /* ============================================================
-           CALM THEMES + ACCOUNT (v2) — softer cards, real light & dark
-           ============================================================ */
-        /* shared: no bright sheen layers, no bouncy hover */
-        .god-glass::before, .god-glass::after, .god-glass .chromatic-glow,
-        .stat-card::before, .btn::before, .theme-toggle::before, .status-badge::before { display: none; }
-        .god-glass { transition: background .25s ease, border-color .25s ease, box-shadow .25s ease; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-        .god-glass:hover, .stat-card:hover { transform: none; }
-        .btn:hover { transform: none; box-shadow: var(--shadow-layer-2); }
-        .btn:active { transform: scale(0.98); }
-        .theme-toggle { width: 44px; height: 44px; transition: background .2s ease, border-color .2s ease, color .2s ease; }
-        .theme-toggle:hover { transform: none; box-shadow: none; border-color: var(--primary); }
-        .theme-toggle:active { transform: scale(0.94); }
-        .header, .stat-card {
-            background: var(--surface); border: 1px solid var(--surface-border);
-            box-shadow: var(--shadow-layer-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-        }
-        .header { border-radius: 28px; padding: 10px 14px 10px 20px; }
-        .header-actions { gap: 8px; }
-        .stat-card { animation: none; }
-        .stat-icon { animation: none; }
-
-        /* DARK */
-        body.dark-mode, html.pre-dark body {
-            --surface: rgba(17, 20, 36, 0.82);
-            --surface-hover: rgba(24, 28, 50, 0.90);
-            --surface-active: rgba(36, 42, 68, 0.92);
-            --surface-border: rgba(255, 255, 255, 0.08);
-            --surface-border-glow: rgba(255, 255, 255, 0.14);
-            --shadow-layer-1: 0 1px 2px rgba(0, 0, 0, 0.35);
-            --shadow-layer-2: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
-            --shadow-layer-3: 0 18px 44px -18px rgba(0, 0, 0, 0.6);
-            --shadow-layer-4: 0 0 0 0 transparent;
-            --shadow-layer-5: 0 0 0 0 transparent;
-            --shadow-layer-6: 0 0 0 0 transparent;
-            --shadow-layer-7: 0 0 0 0 transparent;
-            --text-muted: #8E8EAE;
-        }
-        body.dark-mode::after, html.pre-dark body::after { background: linear-gradient(180deg, rgba(4, 3, 14, .72), rgba(4, 3, 14, .90)); }
-        body.dark-mode .leaflet-tile-pane, html.pre-dark body .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6); }
-        body.dark-mode .leaflet-container, html.pre-dark body .leaflet-container { background: #1b1e30; }
-        body.dark-mode .leaflet-bar a, html.pre-dark body .leaflet-bar a { background: #171a2c; color: #EAEAF4; border-color: rgba(255,255,255,.1); }
-        body.dark-mode .leaflet-control-attribution, html.pre-dark body .leaflet-control-attribution { background: rgba(10,12,24,.7); color: #8E8EAE; }
-        body.dark-mode .leaflet-control-attribution a, html.pre-dark body .leaflet-control-attribution a { color: #A99DF5; }
-
-        /* LIGHT (a real light page: no dark photo, soft white cards) */
-        html:not(.pre-dark) body:not(.dark-mode) {
-            background: linear-gradient(180deg, #F4F2FB 0%, #E5E1F2 100%) fixed;
-            --surface: rgba(255, 255, 255, 0.90);
-            --surface-hover: #FFFFFF;
-            --surface-active: #E7E3F4;
-            --surface-border: rgba(30, 30, 70, 0.10);
-            --surface-border-glow: rgba(30, 30, 70, 0.18);
-            --shadow-layer-1: 0 1px 2px rgba(40, 30, 90, 0.08);
-            --shadow-layer-2: 0 8px 24px -12px rgba(40, 30, 90, 0.22);
-            --shadow-layer-3: 0 16px 40px -18px rgba(40, 30, 90, 0.24);
-            --shadow-layer-4: 0 0 0 0 transparent;
-            --shadow-layer-5: 0 0 0 0 transparent;
-            --shadow-layer-6: 0 0 0 0 transparent;
-            --shadow-layer-7: 0 0 0 0 transparent;
-            --text-muted: #62628A;
-            --bg-tertiary: #FFFFFF;
-        }
-        html:not(.pre-dark) body:not(.dark-mode)::after { background: none; }
-        html:not(.pre-dark) body:not(.dark-mode) .status-badge { color: #007A63; background: rgba(0, 184, 148, 0.12); border-color: rgba(0, 122, 99, 0.25); }
-        html:not(.pre-dark) body:not(.dark-mode) .leaflet-container { background: #E4E1F0; }
-
-        /* ACCOUNT */
-        .account { position: relative; }
-        .account-btn {
-            display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 5px;
-            border-radius: 999px; border: 1px solid var(--surface-border-glow); background: var(--surface-active);
-            color: var(--text-primary); font: 700 13.5px var(--font-body); cursor: pointer;
-            transition: border-color .2s ease, background .2s ease;
-        }
-        .account-btn:hover { border-color: var(--primary); }
-        .account-btn .chev { font-size: 10px; color: var(--text-tertiary); transition: transform .2s ease; }
-        .account-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
-        .account-btn[aria-expanded="true"] { border-color: var(--primary); }
-        .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
-        .avatar-lg { width: 48px; height: 48px; font-size: 16px; }
-        .account-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .account-menu {
-            position: absolute; right: 0; top: calc(100% + 10px); width: min(300px, calc(100vw - 28px));
-            padding: 14px; border-radius: 22px; z-index: 60;
-            background: var(--bg-tertiary); color: var(--text-primary);
-            border: 1px solid var(--surface-border-glow); box-shadow: var(--shadow-layer-3);
-            animation: menuIn .14s ease-out;
-        }
-        .account-menu[hidden] { display: none; }
-        @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-        .account-who { display: flex; gap: 12px; align-items: center; padding: 2px 2px 14px; border-bottom: 1px solid var(--surface-border-glow); }
-        .account-id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .account-full { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .account-email { font-size: 12.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
-        .role-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: var(--primary-super-glow); color: var(--primary); font-size: 12px; font-weight: 700; }
-        .menu-list { padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
-        .account-menu .menu-item {
-            display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px;
-            border: 0; border-radius: 12px; background: transparent; color: var(--text-primary);
-            font: 600 14.5px var(--font-body); text-decoration: none; cursor: pointer; text-align: left;
-        }
-        .account-menu .menu-item:hover { background: var(--surface-active); }
-        .account-menu .menu-item i { width: 18px; text-align: center; }
-        .account-menu .logout-btn { color: var(--danger); }
-        .account-menu .logout-btn:hover { background: rgba(255, 118, 117, .14); }
-        html:not(.pre-dark) body:not(.dark-mode) .account-menu .logout-btn { color: #B42323; }
-        .account-btn:focus-visible, .account-menu .menu-item:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-        @media (max-width: 420px) {
-            .account-name { display: none; }
-            .account-btn { padding: 0 10px 0 5px; }
-            .status-badge { padding: 6px 10px 6px 8px; }
-            .header { padding: 10px 12px 10px 16px; }
-            .header-brand { font-size: 1.2rem; gap: 8px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d13">
+<title>Safar – Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text:#f4f6fa;
+    --text-dim:rgba(244,246,250,0.68);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%; background:#0a0d13;}
+  html,body{margin:0; padding:0;}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+    overscroll-behavior-y:none;
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    background:#0a0d13;
+  }
+  button,input{font-family:inherit; outline:none;}
+  ::selection{background:rgba(90,168,255,0.35); color:#fff;}
+
+  /* ---------- background ---------- */
+  .bg-layer{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  .bg-photo{
+    position:absolute; inset:0;
+    background-color:#0a0d13;
+    background-image:url('data:image/jpeg;base64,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');
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+  }
+  .bg-orb{
+    position:absolute; border-radius:50%;
+    filter:blur(56px); opacity:0.5; mix-blend-mode:screen; will-change:transform;
+  }
+  .bg-orb.o1{
+    width:clamp(220px,38vw,440px); height:clamp(220px,38vw,440px);
+    top:-8%; right:-8%;
+    background:radial-gradient(circle, rgba(120,190,255,0.85), transparent 70%);
+    animation:drift1 9s ease-in-out infinite;
+  }
+  .bg-orb.o2{
+    width:clamp(200px,32vw,340px); height:clamp(200px,32vw,340px);
+    bottom:-8%; left:-4%;
+    background:radial-gradient(circle, rgba(170,130,255,0.75), transparent 70%);
+    animation:drift2 11s ease-in-out infinite;
+  }
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1);}50%{transform:translate3d(-24px,24px,0) scale(1.08);}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1);}50%{transform:translate3d(20px,-20px,0) scale(1.06);}}
+  @media (prefers-reduced-motion: reduce){ .bg-orb{animation:none;} }
+
+  /* ---------- layout (works on any screen size) ---------- */
+  .wrap{
+    position:relative; z-index:1;
+    min-height:100vh; min-height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  /* ---------- glass card (no bright border lines) ---------- */
+  .glass-card{
+    width:100%;
+    max-width:400px;
+    padding:clamp(26px,6vw,40px) clamp(20px,6vw,36px) clamp(24px,5vw,34px);
+    border-radius:clamp(20px,5vw,28px);
+    background:rgba(255,255,255,0.09);
+    border:1px solid rgba(255,255,255,0.14);
+    backdrop-filter:blur(22px) saturate(170%);
+    -webkit-backdrop-filter:blur(22px) saturate(170%);
+    box-shadow:0 28px 70px -26px rgba(0,0,0,0.6);
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .glass-card{background:rgba(24,30,52,0.82);}
+  }
+
+  h1{
+    font-family:'Manrope',system-ui,sans-serif;
+    font-weight:800;
+    font-size:clamp(21px,5.6vw,27px);
+    line-height:1.2;
+    margin:0 0 8px;
+    text-align:center;
+    color:#fff;
+    text-wrap:balance;
+  }
+  .sub-tag{
+    margin:0 0 clamp(22px,5vw,30px);
+    text-align:center;
+    font-weight:500;
+    font-size:clamp(13px,3.6vw,14px);
+    letter-spacing:0.3px;
+    color:var(--text-dim);
+  }
+
+  form{display:flex; flex-direction:column; gap:clamp(16px,4vw,20px);}
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; color:var(--text-dim);
+    margin-bottom:8px; letter-spacing:0.3px;
+  }
+  .glass-input{
+    display:flex; align-items:center; gap:10px;
+    min-height:50px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:14px;
+    padding:0 12px 0 14px;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .glass-input:focus-within{
+    border-color:rgba(255,255,255,0.45);
+    background:rgba(255,255,255,0.10);
+    box-shadow:0 0 0 4px rgba(90,168,255,0.18);
+  }
+  .glass-input > svg{flex-shrink:0; opacity:0.75; color:#fff;}
+  .glass-input input{
+    flex:1; min-width:0; width:100%;
+    background:transparent !important; border:none;
+    color:#fff; caret-color:#fff;
+    font-size:16px;              /* 16px stops iOS from zooming on focus */
+    padding:13px 0;
+  }
+  .glass-input input::placeholder{color:rgba(255,255,255,0.42);}
+  .glass-input input:-webkit-autofill,
+  .glass-input input:-webkit-autofill:hover,
+  .glass-input input:-webkit-autofill:focus{
+    -webkit-text-fill-color:#fff;
+    -webkit-box-shadow:0 0 0 1000px rgba(20,26,48,0.9) inset;
+    transition:background-color 9999s ease-in-out 0s;
+    caret-color:#fff;
+  }
+
+  .toggle-vis{
+    width:38px; height:38px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:10px; color:var(--text-dim); cursor:pointer; padding:0;
+    transition:color .12s, background .12s, border-color .12s;
+  }
+  .toggle-vis:hover{color:#fff; background:rgba(255,255,255,0.14); border-color:rgba(255,255,255,0.3);}
+  .toggle-vis:focus-visible, .btn-glass:focus-visible{box-shadow:0 0 0 3px rgba(90,168,255,0.45);}
+  .toggle-vis svg{display:block;}
+  .toggle-vis .eye-off{display:none;}
+  .toggle-vis.is-visible .eye-on{display:none;}
+  .toggle-vis.is-visible .eye-off{display:block;}
+
+  button.btn-glass{
+    margin-top:6px; width:100%; min-height:52px; padding:14px;
+    border-radius:14px; border:1px solid rgba(255,255,255,0.26);
+    background:linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+    color:#fff; font-family:'Manrope',system-ui,sans-serif;
+    font-size:15.5px; font-weight:700; letter-spacing:0.3px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    box-shadow:0 12px 28px -16px rgba(90,168,255,0.45);
+    transition:transform .08s, filter .12s, background .12s;
+  }
+  button.btn-glass:hover{filter:brightness(1.12); background:linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));}
+  button.btn-glass:active{transform:translateY(1px) scale(0.99);}
+  button.btn-glass svg{transition:transform .12s;}
+  button.btn-glass:hover svg{transform:translateX(3px);}
+  button.btn-glass:disabled{cursor:default; filter:none; opacity:0.75;}
+
+  .form-error{
+    display:none; align-items:flex-start; gap:8px;
+    background:rgba(255,90,90,0.13); border:1px solid rgba(255,120,120,0.35);
+    color:#ffd7d7; font-size:13px; font-weight:500; line-height:1.4;
+    padding:10px 12px; border-radius:10px; overflow-wrap:anywhere;
+  }
+  .form-error.show{display:flex;}
+  .form-error svg{flex-shrink:0; margin-top:2px;}
+  .field.has-error .glass-input{border-color:rgba(255,120,120,0.55); box-shadow:0 0 0 4px rgba(255,90,90,0.12);}
+
+  /* ---------- screen-size tuning ---------- */
+  @media (min-width:1200px){
+    .glass-card{max-width:420px;}
+  }
+  @media (min-width:1800px){
+    .glass-card{max-width:460px;}
+    h1{font-size:30px;}
+    .glass-input input{font-size:17px;}
+  }
+  @media (max-width:340px){
+    .glass-card{padding-left:16px; padding-right:16px;}
+    .glass-input{padding-left:12px; padding-right:8px;}
+  }
+  /* phones held sideways / very short windows: keep top aligned and scrollable */
+  @media (max-height:560px){
+    .wrap{align-items:flex-start;}
+    .glass-card{margin:auto 0;}
+    h1{margin-bottom:4px;}
+    .sub-tag{margin-bottom:16px;}
+    form{gap:12px;}
+    .glass-input{min-height:46px;}
+    button.btn-glass{min-height:48px;}
+  }
+</style>
 </head>
 <body>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js');
+  });
+}
+</script>
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-photo"></div>
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+</div>
 
-    <!-- ============================================================
-    🔒 AUTH GATE — shown until Firebase confirms a signed-in user.
-    The dashboard below is hidden by CSS until <body> gets the
-    "authed" class from the script at the bottom of this file.
-    ============================================================ -->
-    <div id="authGate" aria-live="polite">
-        <div class="auth-gate-spinner" aria-hidden="true"></div>
-        <div class="auth-gate-text" id="authGateText">Checking your session…</div>
-    </div>
+<main class="wrap">
+  <div class="glass-card">
+    <h1>Welcome to Safar!</h1>
+    <h3 class="sub-tag">The journey begins here</h3>
 
-    <!-- ============================================================
-    DASHBOARD
-    ============================================================ -->
-    <main class="dashboard" role="main" aria-label="GPS Tracker Dashboard">
-
-        <!-- HEADER -->
-        <header class="header" role="banner">
-            <div class="header-brand">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>SAFAR</span>
-            </div>
-            <div class="header-actions">
-                <div class="status-badge" id="statusBadge" aria-live="polite">
-                    <span class="live-dot"></span>
-                    <span id="statusText">Live</span>
-                </div>
-                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="true" title="Toggle theme">
-                    <i class="fa-solid fa-moon" id="themeIcon"></i>
-                </button>
-                <div class="account" id="account">
-                    <button class="account-btn" id="accountBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu" aria-label="Account menu">
-                        <span class="avatar" id="avatarInitials" aria-hidden="true">?</span>
-                        <span class="account-name" id="accountName">Account</span>
-                        <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i>
-                    </button>
-                    <div class="account-menu" id="accountMenu" role="region" aria-label="Account" hidden>
-                        <div class="account-who">
-                            <span class="avatar avatar-lg" id="avatarInitials2" aria-hidden="true">?</span>
-                            <div class="account-id">
-                                <strong class="account-full" id="accountFull">Account</strong>
-                                <span class="account-email" id="accountEmail">Signed in</span>
-                                <span class="role-badge" id="roleBadge"><i class="fa-solid fa-user" id="roleIcon" aria-hidden="true"></i><span id="roleText">Guardian</span></span>
-                            </div>
-                        </div>
-                        <div class="menu-list">
-                            <a class="menu-item hidden" id="adminLink" href="admin-dashboard.html">
-                                <i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin dashboard
-                            </a>
-                            <button class="menu-item logout-btn" id="logoutBtn" type="button" title="Sign out">
-                                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- MAP CARD — LEAFLET + OPENSTREETMAP -->
-        <section class="map-card god-glass" id="mapCard" aria-label="Live map view" style="animation-delay:0.03s;">
-            <div class="chromatic-glow"></div>
-            <div id="map"></div>
-            <div class="map-overlay">
-                <div class="map-overlay-pill" id="mapOverlayPill">
-                    <span class="dot"></span>
-                    <span>Live Location</span>
-                </div>
-            </div>
-            <button class="locate-btn" id="locateBtn" aria-label="Center map on bus" title="Center on bus">
-                <i class="fa-solid fa-location-crosshairs"></i>
-            </button>
-        </section>
-
-        <!-- ESTIMATED TIME -->
-        <section class="eta-card god-glass" id="etaCard" aria-label="Estimated arrival">
-            <div class="eta-top">
-                <span class="eta-time" id="etaTime">--</span>
-                <span class="eta-sub" id="etaSub">Waiting for GPS…</span>
-            </div>
-            <div class="eta-track" role="progressbar" id="etaTrack" aria-label="Trip progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div class="eta-fill" id="etaFill"></div>
-            </div>
-            <div class="eta-ends"><span id="etaFrom">Trip start</span><span id="etaPct">0%</span><span id="etaTo">Destination</span></div>
-        </section>
-
-        <!-- STATS -->
-        <div class="stats-row-single" aria-label="Key statistics">
-            <div class="stat-card" id="speedCard" aria-label="Current speed">
-                <i class="fa-solid fa-gauge-high stat-icon"></i>
-                <span class="stat-value" id="speedValue">0</span>
-                <span class="stat-label">Speed (kph)</span>
-            </div>
+    <form id="loginForm" method="post" action="#" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="glass-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="username" name="username" type="email" inputmode="email" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
         </div>
+      </div>
 
-        <!-- FOOTER -->
-        <div class="footer-actions">
-            <button class="btn btn-primary" id="refreshBtn" aria-label="Refresh tracker data">
-                <i class="fa-solid fa-rotate"></i> Refresh
-            </button>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="glass-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+          <button type="button" class="toggle-vis" id="toggleVis" aria-label="Show password">
+            <svg class="eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.4-4.7 6.4-7.5 10-7.5s7.6 2.8 10 7.5c-2.4 4.7-6.4 7.5-10 7.5S4.4 16.7 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5l17 17"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 4.5c3.6 0 7.6 2.8 10 7.5-.8 1.55-1.8 2.9-2.9 4M6.5 6.5C4.6 7.9 3 9.7 2 12c2.4 4.7 6.4 7.5 10 7.5 1.4 0 2.75-.4 4-1.1"/><path d="M9.9 10c-.35.55-.55 1.25-.55 2 0 1.93 1.57 3.5 3.5 3.5.75 0 1.45-.2 2-.55"/></svg>
+          </button>
         </div>
+      </div>
 
-    </main>
+      <div class="form-error" id="loginError" role="alert">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="loginErrorText">Something went wrong.</span>
+      </div>
 
-    <!-- ============================================================
-    LEAFLET.JS — OPENSTREETMAP RENDERER
-    ============================================================ -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+      <button type="submit" class="btn-glass" id="loginBtn">
+        Login
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </div>
+</main>
 
-    <!-- ============================================================
-    JAVASCRIPT — PRODUCTION READY
-    ============================================================ -->
-    <script type="module">
-        // ============================================================
-        // 🔥 FIREBASE IMPORTS
-        // ============================================================
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+<script>
+(function () {
+  'use strict';
 
-        // ============================================================
-        // 📝 FIREBASE CONFIG — COMPLETE
-        // ====================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyAYmzDU0aAlRsnICNYvWFBgnrd2pb6EegA",
-            authDomain: "safar456.firebaseapp.com",
-            databaseURL: "https://safar456-default-rtdb.firebaseio.com",
-            projectId: "safar456",
-            storageBucket: "safar456.firebasestorage.app",
-            messagingSenderId: "59056822262",
-            appId: "1:59056822262:web:98c1f9dfe5b36929d1d9d7",
-            measurementId: "G-8P3202TJZ4",
-        };
+  // ---------- elements ----------
+  var form = document.getElementById('loginForm');
+  var btn = document.getElementById('loginBtn');
+  var usernameField = document.getElementById('username');
+  var passwordField = document.getElementById('password');
+  var toggle = document.getElementById('toggleVis');
+  var errorBox = document.getElementById('loginError');
+  var errorText = document.getElementById('loginErrorText');
+  var btnOriginal = btn.innerHTML;
 
-        // ============================================================
-        // 🚀 INITIALIZE FIREBASE
-        // ============================================================
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const auth = getAuth(app);
-        console.log("🔥 Firebase connected successfully!");
+  // ---------- show / hide password ----------
+  toggle.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  toggle.addEventListener('click', function () {
+    var show = passwordField.type === 'password';
+    var pos = passwordField.selectionStart;
+    passwordField.type = show ? 'text' : 'password';
+    toggle.classList.toggle('is-visible', show);
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    passwordField.focus();
+    try { passwordField.setSelectionRange(pos, pos); } catch (e) {}
+  });
 
-        // ============================================================
-        // 🔒 AUTH GATE — this page's content is hidden (see CSS) until
-        // Firebase confirms someone is signed in. Anyone without a
-        // session gets bounced back to login.html.
-        // ============================================================
-        const authGateText = document.getElementById('authGateText');
-        let authAccepted = false;
+  // ---------- error helpers ----------
+  function showError(message) {
+    errorText.textContent = message;
+    errorBox.classList.add('show');
+    usernameField.closest('.field').classList.add('has-error');
+    passwordField.closest('.field').classList.add('has-error');
+  }
+  function clearError() {
+    errorBox.classList.remove('show');
+    usernameField.closest('.field').classList.remove('has-error');
+    passwordField.closest('.field').classList.remove('has-error');
+  }
+  function friendlyError(code) {
+    switch (code) {
+      case 'auth/invalid-email': return 'Enter a valid email address in the username field.';
+      case 'auth/user-not-found':
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password': return 'Incorrect username or password.';
+      case 'auth/too-many-requests': return 'Too many attempts. Please wait a moment and try again.';
+      case 'auth/network-request-failed': return 'Network error \u2014 check your connection and try again.';
+      case 'auth/operation-not-allowed': return 'Email/Password sign-in isn\u2019t enabled yet in Firebase Console.';
+      case 'auth/operation-not-supported-in-this-environment': return 'Open this page from http://localhost or your hosting URL, not as a local file.';
+      case 'auth/unauthorized-domain': return 'This domain is not authorized in Firebase Console (Authentication \u2192 Settings \u2192 Authorized domains).';
+      default: return 'Sign-in failed. Please try again.';
+    }
+  }
 
-        // Dashboard is for every authenticated Firebase user.
-        // Admin-only access belongs to admin-dashboard.html.
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                fillAccount(user);
-                authAccepted = true;
-                document.body.classList.add('authed');
-                init();
-                return;
-            }
+  // ---------- Firebase (loaded safely so the page never breaks if it fails) ----------
+  var ADMIN_EMAIL = 'admin@safar.com';
+  var firebaseConfig = {
+    apiKey: "AIzaSyAYmzDU0aAlRsnICNYvWFBgnrd2pb6EegA",
+    authDomain: "safar456.firebaseapp.com",
+    databaseURL: "https://safar456-default-rtdb.firebaseio.com",
+    projectId: "safar456",
+    storageBucket: "safar456.firebasestorage.app",
+    messagingSenderId: "59056822262",
+    appId: "1:59056822262:web:98c1f9dfe5b36929d1d9d7",
+    measurementId: "G-8P3202TJZ4"
+  };
+  // tries several SDK versions in case one isn't reachable from the host
+  var SDK_VERSIONS = ["12.17.1", "12.19.0", "11.10.0"];
+  var redirected = false;
+  var loadError = '';
 
-            authAccepted = false;
-            document.body.classList.remove('authed');
-            if (authGateText) authGateText.textContent = 'Redirecting to login…';
-            window.location.replace('index.html');
-        });
+  function goToDashboard(user) {
+    if (redirected) return;
+    redirected = true;
+    var email = String(user.email || '').trim().toLowerCase();
+    window.location.replace(email === ADMIN_EMAIL ? 'admin-dashboard.html' : 'dashboard.html');
+  }
 
-        // ============================================================
-        // 👤 ACCOUNT SECTION (name, user type)
-        // ============================================================
-        const ADMIN_EMAIL = 'admin@safar.com';
-        function fillAccount(user) {
-            const email = String(user.email || '').trim().toLowerCase();
-            const isAdmin = email === ADMIN_EMAIL;
-            const name = user.displayName || email.split('@')[0] || 'Account';
-            const initials = name.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '?';
-            document.getElementById('avatarInitials').textContent = initials;
-            document.getElementById('avatarInitials2').textContent = initials;
-            document.getElementById('accountName').textContent = name;
-            document.getElementById('accountEmail').textContent = email || 'Signed in';
-            document.getElementById('roleText').textContent = isAdmin ? 'Admin' : 'Guardian';
-            document.getElementById('roleIcon').className = isAdmin ? 'fa-solid fa-user-shield' : 'fa-solid fa-user';
-            document.getElementById('accountFull').textContent = name;
-            document.getElementById('adminLink').classList.toggle('hidden', !isAdmin);
-        }
+  var fbReady = (async function () {
+    var lastErr;
+    for (var i = 0; i < SDK_VERSIONS.length; i++) {
+      var base = "https://www.gstatic.com/firebasejs/" + SDK_VERSIONS[i] + "/";
+      try {
+        var appMod = await import(base + "firebase-app.js");
+        var authMod = await import(base + "firebase-auth.js");
+        var app = appMod.initializeApp(firebaseConfig);
+        var auth = authMod.getAuth(app);
+        // the ONLY place that redirects
+        authMod.onAuthStateChanged(auth, function (user) { if (user) goToDashboard(user); });
+        return { auth: auth, mod: authMod };
+      } catch (err) {
+        lastErr = err;
+        console.warn('Firebase ' + SDK_VERSIONS[i] + ' failed to load:', err);
+      }
+    }
+    loadError = String(lastErr && lastErr.message || lastErr || 'unknown error');
+    throw lastErr;
+  })();
+  fbReady.catch(function (err) { console.error('Firebase failed to load:', err); });
 
-        // ============================================================
-        // 📊 STATE
-        // ============================================================
-        const state = {
-            latitude: null,
-            longitude: null,
-            speedKph: 0,
-            gpsReady: false,
-            lastGpsAt: 0
-        };
+  // ---------- login submit ----------
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();               // never let credentials go into the URL
+    clearError();
 
-        // ============================================================
-        // DOM REFS
-        // ============================================================
-        const $ = (id) => document.getElementById(id);
-        const dom = {
-            statusBadge: $('statusBadge'),
-            statusText: $('statusText'),
-            themeToggle: $('themeToggle'),
-            themeIcon: $('themeIcon'),
-            speedValue: $('speedValue'),
-            speedCard: $('speedCard'),
-            refreshBtn: $('refreshBtn'),
-            logoutBtn: $('logoutBtn'),
-            accountBtn: $('accountBtn'),
-            accountMenu: $('accountMenu'),
-            locateBtn: $('locateBtn'),
-            mapOverlayPill: $('mapOverlayPill'),
-        };
+    var email = usernameField.value.trim();
+    var password = passwordField.value;
+    if (!email || !password) { showError('Please fill in both fields.'); return; }
 
-        // ============================================================
-        // 🗺️ LEAFLET + OPENSTREETMAP
-        // ============================================================
-        let map;
-        let marker;
-        let mapInitialized = false;
-        let hasCenteredOnce = false;
+    btn.disabled = true;
+    btn.innerHTML = 'Signing in\u2026';
 
-        const DEFAULT_LOCATION = { lat: 8.49, lng: 76.95 };
-
-        // Custom bus icon — a glowing, pulsing circular marker instead
-        // of Leaflet's default pin.
-        const busIcon = L.divIcon({
-            className: 'bus-marker',
-            html: `
-                <div class="bus-marker-ring"></div>
-                <div class="bus-marker-core"><i class="fa-solid fa-bus"></i></div>
-            `,
-            iconSize: [40, 40],
-            iconAnchor: [20, 20]
-        });
-
-        function initMap() {
-            if (mapInitialized) return;
-
-            map = L.map('map', {
-                center: [DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng],
-                zoom: 14,
-                zoomControl: true,
-                attributionControl: true,
-                preferCanvas: true,
-                zoomAnimation: false,
-                fadeAnimation: false,
-                markerZoomAnimation: false,
-                inertia: true,
-                updateWhenZooming: false,
-                zoomSnap: 1
-            });
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                maxNativeZoom: 19,
-                updateWhenIdle: true,
-                updateWhenZooming: false,
-                keepBuffer: 1,
-                detectRetina: false,
-                reuseTiles: true,
-                crossOrigin: true,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            }).addTo(map);
-
-            marker = L.marker([DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng], {
-                icon: busIcon,
-                title: 'Bus Location',
-                keyboard: false
-            }).addTo(map);
-
-            mapInitialized = true;
-            requestAnimationFrame(() => map.invalidateSize({ animate: false }));
-            console.log('🗺️ Fast Leaflet map initialized');
-        }
-
-        // ============================================================
-        // 📍 UPDATE MAP LOCATION
-        // ============================================================
-        function isValidCoordinate(lat, lng) {
-            return typeof lat === 'number' && typeof lng === 'number' &&
-                Number.isFinite(lat) && Number.isFinite(lng) &&
-                lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
-        }
-
-        function updateMapLocation(lat, lng) {
-            if (!mapInitialized || !map || !marker || !isValidCoordinate(lat, lng)) return;
-
-            const position = [lat, lng];
-            marker.setLatLng(position);
-
-            if (!hasCenteredOnce) {
-                map.setView(position, 15, { animate: false });
-                hasCenteredOnce = true;
-            } else if (map.getZoom() >= 10) {
-                // Immediate reposition: no pan animation queue and no lag buildup
-                // when GPS updates arrive faster than the browser can animate.
-                map.setView(position, map.getZoom(), { animate: false });
-            }
-
-            state.gpsReady = true;
-            state.lastGpsAt = Date.now();
-            if (dom.mapOverlayPill) dom.mapOverlayPill.classList.remove('gps-lost');
-            if (dom.statusText) dom.statusText.textContent = 'Live';
-        }
-
-        function centerOnBus() {
-            if (!mapInitialized || !map || !dom.locateBtn) return;
-            dom.locateBtn.classList.add('spinning');
-
-            const lat = state.latitude;
-            const lng = state.longitude;
-            if (isValidCoordinate(lat, lng)) {
-                map.setView([lat, lng], 16, { animate: false });
-            } else {
-                map.setView([DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng], 14, { animate: false });
-            }
-
-            window.setTimeout(() => dom.locateBtn.classList.remove('spinning'), 250);
-        }
-
-        // ============================================================
-        // 🌓 THEME TOGGLE
-        // ============================================================
-        function toggleTheme() {
-            const isDark = document.body.classList.toggle('dark-mode');
-            document.documentElement.classList.remove('pre-dark');
-            paintThemeControls(isDark);
-            try { localStorage.setItem('safar-theme', isDark ? 'dark' : 'light'); } catch (e) {}
-        }
-
-        function paintThemeControls(isDark) {
-            dom.themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-            dom.themeToggle.setAttribute('aria-pressed', String(isDark));
-            dom.themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-            const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', isDark ? '#060812' : '#EDEAF6');
-        }
-
-        function loadTheme() {
-            let saved = null;
-            try { saved = localStorage.getItem('safar-theme'); } catch (e) {}
-            const isDark = saved !== 'light';   // dark is the default
-            document.body.classList.toggle('dark-mode', isDark);
-            document.documentElement.classList.remove('pre-dark');
-            paintThemeControls(isDark);
-        }
-
-        // ============================================================
-        // 📡 FIREBASE REAL-TIME LISTENERS
-        // ============================================================
-        let listenersStarted = false;
-
-        function toNumber(value) {
-            if (typeof value === 'number' && Number.isFinite(value)) return value;
-            const n = Number.parseFloat(value);
-            return Number.isFinite(n) ? n : null;
-        }
-
-        function parseGpsPayload(data) {
-            if (!data || typeof data !== 'object') return null;
-
-            // Supports {lat,lng}, {latitude,longitude}, and the occasional
-            // nested {lat:{lat,lng}} shape produced by older firmware.
-            const source = (data.lat && typeof data.lat === 'object') ? data.lat : data;
-            const lat = toNumber(source.lat ?? source.latitude ?? data.latitude);
-            const lng = toNumber(source.lng ?? source.lon ?? source.longitude ?? data.longitude);
-            return isValidCoordinate(lat, lng) ? { lat, lng } : null;
-        }
-
-        function startRealtimeListeners() {
-            if (listenersStarted || !authAccepted) return;
-            listenersStarted = true;
-
-            // Listen once at the GPS object level instead of subscribing to
-            // separate lat/lng nodes. This prevents split updates and extra
-            // callbacks when the device writes a complete GPS packet.
-            const gpsRef = ref(db, 'SmartSchoolBus/GPS');
-            onValue(gpsRef, (snapshot) => {
-                const gps = parseGpsPayload(snapshot.val());
-                if (!gps) {
-                    if (state.lastGpsAt && Date.now() - state.lastGpsAt > 15000) {
-                        dom.mapOverlayPill?.classList.add('gps-lost');
-                        dom.statusText && (dom.statusText.textContent = 'GPS offline');
-                    }
-                    return;
-                }
-                state.latitude = gps.lat;
-                state.longitude = gps.lng;
-                updateMapLocation(gps.lat, gps.lng);
-                updateEta();
-            }, (error) => {
-                console.error('GPS listener error:', error);
-                dom.mapOverlayPill?.classList.add('gps-lost');
-                dom.statusText && (dom.statusText.textContent = 'GPS error');
-            });
-
-            const speedRef = ref(db, 'SmartSchoolBus/GPS/speed');
-            onValue(speedRef, (snapshot) => {
-                const speed = toNumber(snapshot.val()) ?? 0;
-                state.speedKph = Math.max(0, speed);
-                if (dom.speedValue) dom.speedValue.textContent = Math.round(state.speedKph);
-
-                if (state.speedKph > 65) {
-                    dom.speedCard?.classList.add('warning-flash');
-                    window.setTimeout(() => dom.speedCard?.classList.remove('warning-flash'), 1200);
-                }
-                updateEta();
-            }, (error) => console.error('Speed listener error:', error));
-
-            // Optional destination stored in the database
-            onValue(ref(db, 'SmartSchoolBus/Destination'), (snapshot) => {
-                const d = snapshot.val();
-                const lat = d && toNumber(d.lat), lng = d && toNumber(d.lng);
-                if (isValidCoordinate(lat, lng)) { DESTINATION = { lat, lng, name: d.name || 'Destination' }; eta.startDist = null; }
-                updateEta();
-            }, (error) => console.error('Destination listener error:', error));
-        }
-        // ============================================================
-        // 🎯 LOCATE BUS BUTTON
-        // ============================================================
-        if (dom.locateBtn) {
-            dom.locateBtn.addEventListener('click', centerOnBus);
-        }
-
-        // ============================================================
-        // 🔄 REFRESH BUTTON
-        // ============================================================
-        dom.refreshBtn.addEventListener('click', () => {
-            const icon = dom.refreshBtn.querySelector('i');
-            icon.classList.add('fa-spin');
-            dom.refreshBtn.disabled = true;
-            setTimeout(() => {
-                icon.classList.remove('fa-spin');
-                dom.refreshBtn.disabled = false;
-            }, 1500);
-        });
-
-        // ============================================================
-        // 🎨 THEME TOGGLE EVENT
-        // ============================================================
-        dom.themeToggle.addEventListener('click', toggleTheme);
-
-        // ============================================================
-        // 🔒 LOGOUT EVENT
-        // ============================================================
-        if (dom.logoutBtn) {
-            dom.logoutBtn.addEventListener('click', async () => {
-                dom.logoutBtn.disabled = true;
-                try {
-                    await signOut(auth);
-                    window.location.replace('index.html');
-                } catch (err) {
-                    console.error('Sign-out failed:', err);
-                    dom.logoutBtn.disabled = false;
-                }
-            });
-        }
-
-        // ============================================================
-        // 👤 ACCOUNT MENU EVENTS
-        // ============================================================
-        function setAccountMenu(open) {
-            dom.accountMenu.hidden = !open;
-            dom.accountBtn.setAttribute('aria-expanded', String(open));
-            if (open) dom.accountMenu.querySelector('a:not(.hidden), button')?.focus();
-        }
-        dom.accountBtn.addEventListener('click', () => setAccountMenu(dom.accountMenu.hidden));
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !dom.accountMenu.hidden) { setAccountMenu(false); dom.accountBtn.focus(); }
-        });
-        document.addEventListener('click', (e) => {
-            if (!dom.accountMenu.hidden && !e.target.closest('#account')) setAccountMenu(false);
-        });
-        document.getElementById('account').addEventListener('focusout', (e) => {
-            if (!dom.accountMenu.hidden && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAccountMenu(false);
-        });
-
-        // ============================================================
-        // ⏱️ ESTIMATED TIME BAR
-        // Straight-line distance to the destination / smoothed speed.
-        // Set DESTINATION below, or write {lat,lng,name} to
-        // SmartSchoolBus/Destination in the database.
-        // ============================================================
-        let DESTINATION = null;          // example: { lat: 8.5241, lng: 76.9366, name: 'School' }
-        const eta = { startDist: null, avgSpeed: 0 };
-        const etaDom = { time: $('etaTime'), sub: $('etaSub'), fill: $('etaFill'), track: $('etaTrack'), pct: $('etaPct'), to: $('etaTo') };
-
-        function distanceKm(lat1, lng1, lat2, lng2) {
-            const R = 6371, rad = (d) => d * Math.PI / 180;
-            const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 +
-                Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
-            return 2 * R * Math.asin(Math.sqrt(a));
-        }
-
-        function updateEta() {
-            if (!DESTINATION) { etaDom.time.textContent = '--'; etaDom.sub.textContent = 'Destination not set'; return; }
-            if (!isValidCoordinate(state.latitude, state.longitude)) { etaDom.time.textContent = '--'; etaDom.sub.textContent = 'Waiting for GPS…'; return; }
-            const dist = distanceKm(state.latitude, state.longitude, DESTINATION.lat, DESTINATION.lng);
-            if (eta.startDist === null || dist > eta.startDist) eta.startDist = dist;
-            eta.avgSpeed = eta.avgSpeed ? eta.avgSpeed * 0.8 + state.speedKph * 0.2 : state.speedKph;
-            const pct = eta.startDist > 0.05 ? Math.round((1 - dist / eta.startDist) * 100) : 100;
-            const clamped = Math.max(0, Math.min(100, pct));
-            etaDom.fill.style.width = clamped + '%';
-            etaDom.track.setAttribute('aria-valuenow', clamped);
-            etaDom.pct.textContent = clamped + '%';
-            etaDom.to.textContent = DESTINATION.name || 'Destination';
-            if (dist < 0.1) { etaDom.time.textContent = 'Arrived'; etaDom.sub.textContent = ''; return; }
-            if (eta.avgSpeed < 3) { etaDom.time.textContent = '--'; etaDom.sub.textContent = 'Bus is stopped · ' + dist.toFixed(1) + ' km away'; return; }
-            const mins = Math.max(1, Math.round(dist / eta.avgSpeed * 60));
-            etaDom.time.textContent = mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min' : mins + ' min';
-            etaDom.sub.textContent = dist.toFixed(1) + ' km away · arrives about ' +
-                new Date(Date.now() + mins * 60000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        }
-
-        // ============================================================
-        // 🚀 INIT
-        // ============================================================
-        function init() {
-            if (!authAccepted) return;
-            loadTheme();
-            initMap();
-            startRealtimeListeners();
-
-            console.log('%c🚌 SAFAR - The Guardian Tracker',
-                'font-family:Inter,sans-serif;font-size:18px;color:#8B7CF7;font-weight:900;');
-            console.log('%c📡 Firebase Realtime Database connected',
-                'font-family:Inter,sans-serif;font-size:12px;color:#00CEC9;');
-        }
-
-        // init() is called only after the exact authorized admin is confirmed.
-
-        // ============================================================
-        // 🛡️ ERROR HANDLING
-        // ============================================================
-        window.addEventListener('error', (e) => {
-            console.error('Global error:', e.message);
-        });
-
-        console.log('✅ SAFAR dashboard is production ready!');
-
-            </script>
+    try {
+      var fb = await fbReady;
+      await fb.mod.setPersistence(fb.auth, fb.mod.browserLocalPersistence);
+      await fb.mod.signInWithEmailAndPassword(fb.auth, email, password);
+      btn.innerHTML = 'Success \u2014 redirecting\u2026';   // onAuthStateChanged redirects
+    } catch (err) {
+      console.error(err);
+      showError(err && err.code ? friendlyError(err.code)
+        : 'Could not load Firebase (' + (loadError || (err && err.message) || 'unknown') + '). Disable ad blockers/VPN, check Vercel headers (CSP), then press F12 \u2192 Console for details.');
+      btn.disabled = false;
+      btn.innerHTML = btnOriginal;
+    }
+  });
+})();
+</script>
 
 </body>
 </html>
