@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#08051a">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
     <script>
         /* Dark is the default. Only an explicit saved "light" choice turns it off. */
         try { if (localStorage.getItem('safar-theme') !== 'light') document.documentElement.classList.add('pre-dark'); } catch (e) { document.documentElement.classList.add('pre-dark'); }
@@ -229,18 +231,6 @@
             z-index: 1;
         }
 
-        @keyframes sheenDrift {
-            0%,
-            100% {
-                transform: translate(0, 0) scale(1);
-            }
-            33% {
-                transform: translate(2%, -1%) scale(1.02);
-            }
-            66% {
-                transform: translate(-1%, 2%) scale(0.98);
-            }
-        }
 
         .god-glass::after {
             content: '';
@@ -305,34 +295,12 @@
         /* ============================================================
            GLASS CARD
            ============================================================ */
-        .glass-card {
-            border-radius: var(--card-radius);
-            padding: 22px 24px;
-            animation: divineReveal 1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-        }
 
-        @keyframes divineReveal {
-            0% {
-                opacity: 0;
-                transform: translateY(40px) scale(0.92) rotateX(8deg);
-                filter: blur(16px);
-            }
-            40% {
-                transform: translateY(-8px) scale(1.018) rotateX(-2deg);
-                filter: blur(0);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1) rotateX(0);
-                filter: blur(0);
-            }
-        }
 
         /* ============================================================
            HEADER
            ============================================================ */
         .header {
-            composes: god-glass;
             position: sticky;
             top: 14px;
             z-index: 50;
@@ -379,6 +347,15 @@
                 background-position: 0% 100%;
             }
         }
+
+        .brand-logo {
+            display: block;
+            height: 27px;
+            width: auto;
+            flex-shrink: 0;
+        }
+        /* the logo is white; flip it to black in light mode */
+        html:not(.pre-dark) body:not(.dark-mode) .brand-logo { filter: invert(1); }
 
         .header-brand span {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
@@ -601,7 +578,7 @@
             -webkit-backdrop-filter: blur(24px) saturate(2);
             border: 1px solid var(--surface-border);
             box-shadow: var(--shadow-layer-2);
-            font-size: 0.62rem;
+            font-size: 0.7rem;
             font-weight: 800;
             letter-spacing: 0.07em;
             text-transform: uppercase;
@@ -706,14 +683,8 @@
         /* ============================================================
            STATS ROW
            ============================================================ */
-        .stats-row {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
 
         .stat-card {
-            composes: god-glass;
             border-radius: var(--card-radius);
             padding: 18px 16px;
             text-align: center;
@@ -775,7 +746,7 @@
         }
 
         .stat-label {
-            font-size: 0.65rem;
+            font-size: 0.72rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.08em;
@@ -791,7 +762,6 @@
         }
 
         .btn {
-            composes: god-glass;
             flex: 1;
             padding: 16px 20px;
             border-radius: var(--pill-radius);
@@ -987,6 +957,7 @@
         .logout-btn {
             font-size: 15px;
         }
+        .locate-btn.off { color: var(--text-muted); }
 
         /* ============================================================
            ACCOUNT MENU + ETA BAR (added)
@@ -1141,6 +1112,7 @@
         }
         html:not(.pre-dark) body:not(.dark-mode)::after { background: rgba(250, 249, 255, 0.93); }
         html:not(.pre-dark) body:not(.dark-mode) #authGate { background: #F7F6FB; }
+        html:not(.pre-dark) body:not(.dark-mode) #authGate img { filter: invert(1); }
     </style>
 </head>
 <body>
@@ -1151,6 +1123,7 @@
     "authed" class from the script at the bottom of this file.
     ============================================================ -->
     <div id="authGate" aria-live="polite">
+        <img src="logo.png" alt="" width="64" style="height:auto;opacity:.9" aria-hidden="true">
         <div class="auth-gate-spinner" aria-hidden="true"></div>
         <div class="auth-gate-text" id="authGateText">Checking your session…</div>
     </div>
@@ -1158,12 +1131,12 @@
     <!-- ============================================================
     DASHBOARD
     ============================================================ -->
-    <main class="dashboard" role="main" aria-label="GPS Tracker Dashboard">
+    <main class="dashboard" aria-label="GPS Tracker Dashboard">
 
         <!-- HEADER -->
-        <header class="header" role="banner">
+        <header class="header">
             <div class="header-brand">
-                <i class="fa-solid fa-shield-halved"></i>
+                <img class="brand-logo" src="logo.png" alt="" width="46" height="27" decoding="async">
                 <span>SAFAR</span>
             </div>
             <div class="header-actions">
@@ -1255,12 +1228,23 @@
     <!-- ============================================================
     JAVASCRIPT — PRODUCTION READY
     ============================================================ -->
+    <script>
+        /* If sign-in never completes (offline, blocked CDN), say so instead of spinning forever. */
+        setTimeout(function () {
+            var t = document.getElementById('authGateText');
+            if (!document.body.classList.contains('authed') && t && /Checking/.test(t.textContent)) {
+                t.innerHTML = 'Taking longer than expected. Check your connection.<br><br>' +
+                    '<button type="button" onclick="location.reload()" style="padding:10px 20px;border-radius:999px;border:0;background:#6C5CE7;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer">Try again</button>';
+                t.style.textAlign = 'center';
+            }
+        }, 12000);
+    </script>
     <script type="module">
         // ============================================================
         // 🔥 FIREBASE IMPORTS
         // ============================================================
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+        import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
         // ============================================================
@@ -1293,22 +1277,6 @@
         const authGateText = document.getElementById('authGateText');
         let authAccepted = false;
 
-        // Dashboard is for every authenticated Firebase user.
-        // Admin-only access belongs to admin-dashboard.html.
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                fillAccount(user);
-                authAccepted = true;
-                document.body.classList.add('authed');
-                init();
-                return;
-            }
-
-            authAccepted = false;
-            document.body.classList.remove('authed');
-            if (authGateText) authGateText.textContent = 'Redirecting to login…';
-            window.location.replace('index.html');
-        });
 
         // ============================================================
         // 👤 ACCOUNT SECTION (name, user type)
@@ -1366,12 +1334,20 @@
         let marker;
         let mapInitialized = false;
         let hasCenteredOnce = false;
+        let follow = true;
 
+        const SPEED_FACTOR = 1;   // tracker sends km/h. If it sends knots, use 1.852; m/s, use 3.6
         const DEFAULT_LOCATION = { lat: 8.49, lng: 76.95 };
 
-        // Custom bus icon — a glowing, pulsing circular marker instead
-        // of Leaflet's default pin.
-        const busIcon = L.divIcon({
+        function initMap() {
+            if (mapInitialized) return;
+            if (typeof L === 'undefined') {            // Leaflet CDN blocked / offline
+                if (dom.statusText) dom.statusText.textContent = 'Map unavailable';
+                dom.mapOverlayPill?.classList.add('gps-lost');
+                return;
+            }
+            // Custom bus marker: glowing circular icon instead of the default pin
+            const busIcon = L.divIcon({
             className: 'bus-marker',
             html: `
                 <div class="bus-marker-ring"></div>
@@ -1380,9 +1356,6 @@
             iconSize: [40, 40],
             iconAnchor: [20, 20]
         });
-
-        function initMap() {
-            if (mapInitialized) return;
 
             map = L.map('map', {
                 center: [DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng],
@@ -1405,7 +1378,6 @@
                 updateWhenZooming: false,
                 keepBuffer: 1,
                 detectRetina: false,
-                reuseTiles: true,
                 crossOrigin: true,
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
@@ -1415,6 +1387,9 @@
                 title: 'Bus Location',
                 keyboard: false
             }).addTo(map);
+
+            // Dragging the map stops auto-follow; the locate button turns it back on.
+            map.on('dragstart', () => { follow = false; dom.locateBtn?.classList.add('off'); });
 
             mapInitialized = true;
             requestAnimationFrame(() => map.invalidateSize({ animate: false }));
@@ -1439,7 +1414,7 @@
             if (!hasCenteredOnce) {
                 map.setView(position, 15, { animate: false });
                 hasCenteredOnce = true;
-            } else if (map.getZoom() >= 10) {
+            } else if (follow && map.getZoom() >= 10) {
                 // Immediate reposition: no pan animation queue and no lag buildup
                 // when GPS updates arrive faster than the browser can animate.
                 map.setView(position, map.getZoom(), { animate: false });
@@ -1454,6 +1429,8 @@
         function centerOnBus() {
             if (!mapInitialized || !map || !dom.locateBtn) return;
             dom.locateBtn.classList.add('spinning');
+            follow = true;
+            dom.locateBtn.classList.remove('off');
 
             const lat = state.latitude;
             const lng = state.longitude;
@@ -1544,7 +1521,7 @@
 
             const speedRef = ref(db, 'SmartSchoolBus/GPS/speed');
             onValue(speedRef, (snapshot) => {
-                const speed = toNumber(snapshot.val()) ?? 0;
+                const speed = (toNumber(snapshot.val()) ?? 0) * SPEED_FACTOR;
                 state.speedKph = Math.max(0, speed);
                 if (dom.speedValue) dom.speedValue.textContent = Math.round(state.speedKph);
 
@@ -1563,6 +1540,18 @@
                 updateEta();
             }, (error) => console.error('Destination listener error:', error));
         }
+        // Mark GPS offline when no fresh packet has arrived for 20 s
+        let staleTimer = null;
+        function startStaleWatch() {
+            if (staleTimer) return;
+            staleTimer = setInterval(() => {
+                if (state.lastGpsAt && Date.now() - state.lastGpsAt > 20000) {
+                    dom.mapOverlayPill?.classList.add('gps-lost');
+                    if (dom.statusText) dom.statusText.textContent = 'GPS offline';
+                }
+            }, 5000);
+        }
+
         // ============================================================
         // 🎯 LOCATE BUS BUTTON
         // ============================================================
@@ -1573,14 +1562,24 @@
         // ============================================================
         // 🔄 REFRESH BUTTON
         // ============================================================
-        dom.refreshBtn.addEventListener('click', () => {
+        dom.refreshBtn.addEventListener('click', async () => {
             const icon = dom.refreshBtn.querySelector('i');
             icon.classList.add('fa-spin');
             dom.refreshBtn.disabled = true;
-            setTimeout(() => {
-                icon.classList.remove('fa-spin');
-                dom.refreshBtn.disabled = false;
-            }, 1500);
+            try {
+                const snap = await get(ref(db, 'SmartSchoolBus/GPS'));
+                const gps = parseGpsPayload(snap.val());
+                if (gps) {
+                    state.latitude = gps.lat; state.longitude = gps.lng;
+                    updateMapLocation(gps.lat, gps.lng);
+                    centerOnBus();
+                    updateEta();
+                }
+            } catch (err) {
+                console.error('Refresh failed:', err);
+            } finally {
+                setTimeout(() => { icon.classList.remove('fa-spin'); dom.refreshBtn.disabled = false; }, 600);
+            }
         });
 
         // ============================================================
@@ -1668,6 +1667,7 @@
             loadTheme();
             initMap();
             startRealtimeListeners();
+            startStaleWatch();
 
             console.log('%c🚌 SAFAR - The Guardian Tracker',
                 'font-family:Inter,sans-serif;font-size:18px;color:#8B7CF7;font-weight:900;');
@@ -1675,7 +1675,26 @@
                 'font-family:Inter,sans-serif;font-size:12px;color:#00CEC9;');
         }
 
-        // init() is called only after the exact authorized admin is confirmed.
+
+        // ============================================================
+        // 🔒 AUTH LISTENER (registered last, after all helpers exist)
+        // ============================================================
+        // Dashboard is for every authenticated Firebase user.
+        // Admin-only access belongs to admin-dashboard.html.
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                fillAccount(user);
+                authAccepted = true;
+                document.body.classList.add('authed');
+                init();
+                return;
+            }
+
+            authAccepted = false;
+            document.body.classList.remove('authed');
+            if (authGateText) authGateText.textContent = 'Redirecting to login…';
+            window.location.replace('index.html');
+        });
 
         // ============================================================
         // 🛡️ ERROR HANDLING
