@@ -1140,6 +1140,54 @@
         }
         html:not(.pre-dark) body:not(.dark-mode)::after { background: rgba(250, 249, 255, 0.93); }
         html:not(.pre-dark) body:not(.dark-mode) #authGate { background: #F7F6FB; }
+
+        /* ============================================================
+           REFINED BACKGROUND PALETTE
+           Soft slate-blue dark theme (never pure black) and calm
+           lavender-white light theme. Applied after older theme rules.
+           ============================================================ */
+        body.dark-mode,
+        html.pre-dark body {
+            background: linear-gradient(145deg, #29364B 0%, #34445C 52%, #3C4962 100%) fixed !important;
+            --bg-primary: #29364B;
+            --bg-secondary: #303E55;
+            --bg-tertiary: #3A4962;
+            --surface: #35445D;
+            --surface-hover: #40516D;
+            --surface-active: #4A5B76;
+            --surface-border: rgba(226, 235, 255, .16);
+            --surface-border-glow: rgba(226, 235, 255, .23);
+            --text-primary: #F5F7FC;
+            --text-secondary: #D1D9E8;
+            --text-tertiary: #B4C0D4;
+            --text-muted: #9BAAC2;
+            --scrollbar-thumb: #71819B;
+            --scrollbar-track: #303E55;
+        }
+        body.dark-mode::after,
+        html.pre-dark body::after {
+            background: linear-gradient(145deg, rgba(35, 48, 68, .18), rgba(30, 43, 63, .08)) !important;
+        }
+        body.dark-mode #authGate,
+        html.pre-dark body #authGate { background: #29364B !important; color: #F5F7FC; }
+
+        html:not(.pre-dark) body:not(.dark-mode) {
+            background: linear-gradient(145deg, #F5F6FC 0%, #E9EDF6 55%, #E4EAF3 100%) fixed !important;
+            --bg-primary: #F5F6FC;
+            --bg-secondary: #E9EDF6;
+            --bg-tertiary: #FFFFFF;
+            --surface: #FFFFFF;
+            --surface-hover: #F8FAFF;
+            --surface-active: #E9EDF7;
+            --surface-border: rgba(61, 79, 111, .12);
+            --surface-border-glow: rgba(61, 79, 111, .18);
+            --text-primary: #26334A;
+            --text-secondary: #52617A;
+            --text-tertiary: #71809A;
+            --text-muted: #8794A9;
+        }
+        html:not(.pre-dark) body:not(.dark-mode)::after { background: none !important; }
+        html:not(.pre-dark) body:not(.dark-mode) #authGate { background: #F5F6FC !important; }
     </style>
 </head>
 <body>
