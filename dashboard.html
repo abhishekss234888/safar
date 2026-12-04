@@ -22,29 +22,29 @@
 
     <style>
         /* ============================================================
-           DIVINE VARIABLES — THE COSMIC PALETTE
+           SAFAR VARIABLES — WARM CHARCOAL & DEEP GRAPHITE
            ============================================================ */
         :root {
-            --primary: #6C5CE7;
-            --primary-light: #8B7CF7;
-            --primary-dark: #4A3DB8;
-            --primary-glow: rgba(108, 92, 231, 0.5);
-            --primary-super-glow: rgba(108, 92, 231, 0.2);
+            --primary: #C18B55;
+            --primary-light: #D5A775;
+            --primary-dark: #93683E;
+            --primary-glow: rgba(193, 139, 85, 0.34);
+            --primary-super-glow: rgba(193, 139, 85, 0.16);
 
-            --secondary: #00CEC9;
-            --secondary-glow: rgba(0, 206, 201, 0.4);
+            --secondary: #8FA39A;
+            --secondary-glow: rgba(143, 163, 154, 0.28);
 
-            --tertiary: #FD79A8;
-            --tertiary-glow: rgba(253, 121, 168, 0.4);
+            --tertiary: #B77A69;
+            --tertiary-glow: rgba(183, 122, 105, 0.28);
 
-            --success: #00B894;
-            --warning: #FDCB6E;
-            --danger: #FF7675;
+            --success: #739783;
+            --warning: #D5A45F;
+            --danger: #C97970;
 
             /* Light Mode — Celestial */
-            --bg-primary: #EDEAF6;
-            --bg-secondary: #E4DFF2;
-            --bg-tertiary: #F5F0FF;
+            --bg-primary: #F1EEE8;
+            --bg-secondary: #E5E0D7;
+            --bg-tertiary: #F8F6F1;
 
             /* Liquid Glass */
             --surface: rgba(255, 255, 255, 0.22);
@@ -62,10 +62,10 @@
             --shadow-layer-6: inset 0 1px 0 rgba(255, 255, 255, 0.7);
             --shadow-layer-7: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
 
-            --text-primary: #14142A;
-            --text-secondary: #4A4A6A;
-            --text-tertiary: #6A6A8A;
-            --text-muted: #9A9ABA;
+            --text-primary: #302F2B;
+            --text-secondary: #5D5A53;
+            --text-tertiary: #777269;
+            --text-muted: #918B80;
 
             --ambient-1: rgba(108, 92, 231, 0.06);
             --ambient-2: rgba(0, 206, 201, 0.04);
@@ -82,21 +82,21 @@
             --font-display: 'Playfair Display', serif;
             --font-body: 'Inter', sans-serif;
 
-            --scrollbar-thumb: #C0C0D8;
+            --scrollbar-thumb: #BEB7AA;
             --scrollbar-track: transparent;
         }
 
         /* Dark Mode */
         body.dark-mode,
         html.pre-dark body {
-            --bg-primary: #060812;
-            --bg-secondary: #0A0D1A;
-            --bg-tertiary: #0E1122;
-            --surface: rgba(18, 22, 40, 0.35);
-            --surface-hover: rgba(28, 33, 56, 0.60);
-            --surface-active: rgba(38, 44, 68, 0.78);
-            --surface-border: rgba(255, 255, 255, 0.05);
-            --surface-border-glow: rgba(255, 255, 255, 0.12);
+            --bg-primary: #343330;
+            --bg-secondary: #2B2D30;
+            --bg-tertiary: #3D3B36;
+            --surface: rgba(57, 55, 50, 0.92);
+            --surface-hover: rgba(68, 65, 59, 0.96);
+            --surface-active: rgba(77, 73, 66, 0.98);
+            --surface-border: rgba(235, 225, 210, 0.12);
+            --surface-border-glow: rgba(235, 225, 210, 0.20);
             --shadow-layer-1: 0 2px 8px -2px rgba(0, 0, 0, 0.3);
             --shadow-layer-2: 0 8px 32px -8px rgba(0, 0, 0, 0.4);
             --shadow-layer-3: 0 20px 64px -16px rgba(0, 0, 0, 0.5);
@@ -104,17 +104,17 @@
             --shadow-layer-5: 0 60px 128px -32px rgba(0, 0, 0, 0.3);
             --shadow-layer-6: inset 0 1px 0 rgba(255, 255, 255, 0.03);
             --shadow-layer-7: inset 0 -1px 0 rgba(255, 255, 255, 0.01);
-            --text-primary: #EAEAF4;
-            --text-secondary: #B0B0CC;
-            --text-tertiary: #8A8AAA;
-            --text-muted: #6A6A8A;
+            --text-primary: #F1EDE5;
+            --text-secondary: #D0C9BD;
+            --text-tertiary: #B3AA9D;
+            --text-muted: #A39A8D;
             --ambient-1: rgba(108, 92, 231, 0.10);
             --ambient-2: rgba(0, 206, 201, 0.06);
             --ambient-3: rgba(253, 121, 168, 0.04);
             --ambient-4: rgba(253, 203, 110, 0.03);
             --ambient-5: rgba(108, 92, 231, 0.05);
             --ambient-6: rgba(0, 206, 201, 0.025);
-            --scrollbar-thumb: #2A2A44;
+            --scrollbar-thumb: #625D54;
         }
 
         /* ============================================================
@@ -135,7 +135,7 @@
 
         body {
             font-family: var(--font-body);
-            background: #08051a url("1000331403.jpg") center / cover fixed no-repeat;
+            background: linear-gradient(135deg, #343330 0%, #2B2D30 48%, #25282B 100%) fixed;
             color: var(--text-primary);
             min-height: 100vh;
             display: flex;
@@ -156,7 +156,7 @@
             inset: 0;
             z-index: -1;
             pointer-events: none;
-            background: linear-gradient(180deg, rgba(5, 2, 18, .30), rgba(7, 3, 25, .62));
+            background: radial-gradient(ellipse at 15% 0%, rgba(193, 139, 85, .12), transparent 48%), linear-gradient(145deg, rgba(52, 51, 48, .24), rgba(37, 40, 43, .36));
         }
 
         /* The supplied background image replaces the animated ambient layer.
@@ -842,7 +842,7 @@
         }
 
         .btn-primary:hover {
-            background: linear-gradient(145deg, #5B4BD4, #4A3DB8);
+            background: linear-gradient(145deg, #C18B55, #93683E);
             color: #fff;
             border-color: #5B4BD4;
             box-shadow:
@@ -952,16 +952,39 @@
             opacity: 0;
             pointer-events: none;
         }
-        .auth-gate-spinner {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 3px solid var(--surface-border);
-            border-top-color: var(--primary);
-            animation: authGateSpin .8s linear infinite;
+        /* SAFAR waving-dot loader */
+        .waving-loader {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 34px;
+            padding: 0 8px;
         }
-        @keyframes authGateSpin {
-            to { transform: rotate(360deg); }
+        .waving-loader span {
+            display: block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #B18A52;
+            box-shadow: 0 2px 8px rgba(177, 138, 82, .22);
+            transform: translateY(0);
+            animation: safarDotWave .85s ease-in-out infinite;
+        }
+        .waving-loader span:nth-child(2) {
+            background: #D0B98F;
+            animation-delay: .12s;
+        }
+        .waving-loader span:nth-child(3) {
+            background: #8C7960;
+            animation-delay: .24s;
+        }
+        @keyframes safarDotWave {
+            0%, 60%, 100% { transform: translateY(0); opacity: .62; }
+            30% { transform: translateY(-11px); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .waving-loader span { animation: none; opacity: 1; }
         }
         .auth-gate-text {
             font-size: 13.5px;
@@ -1011,11 +1034,11 @@
 
         /* DARK */
         body.dark-mode, html.pre-dark body {
-            --surface: rgba(17, 20, 36, 0.82);
-            --surface-hover: rgba(24, 28, 50, 0.90);
-            --surface-active: rgba(36, 42, 68, 0.92);
-            --surface-border: rgba(255, 255, 255, 0.08);
-            --surface-border-glow: rgba(255, 255, 255, 0.14);
+            --surface: rgba(57, 55, 50, 0.94);
+            --surface-hover: rgba(68, 65, 59, 0.98);
+            --surface-active: rgba(77, 73, 66, 1);
+            --surface-border: rgba(235, 225, 210, 0.14);
+            --surface-border-glow: rgba(235, 225, 210, 0.24);
             --shadow-layer-1: 0 1px 2px rgba(0, 0, 0, 0.35);
             --shadow-layer-2: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
             --shadow-layer-3: 0 18px 44px -18px rgba(0, 0, 0, 0.6);
@@ -1025,7 +1048,7 @@
             --shadow-layer-7: 0 0 0 0 transparent;
             --text-muted: #8E8EAE;
         }
-        body.dark-mode::after, html.pre-dark body::after { background: linear-gradient(180deg, rgba(4, 3, 14, .72), rgba(4, 3, 14, .90)); }
+        body.dark-mode::after, html.pre-dark body::after { background: linear-gradient(145deg, rgba(52, 51, 48, .10), rgba(37, 40, 43, .24)); }
         /* The map is intentionally ALWAYS light, independent of dashboard theme. */
         #map,
         .leaflet-container { background: #f1f3f5 !important; }
@@ -1037,7 +1060,7 @@
             border-color: #d5dbe0 !important;
         }
         .leaflet-control-zoom a:hover,
-        .leaflet-bar a:hover { background: #eef2f5 !important; color: #4A3DB8 !important; }
+        .leaflet-bar a:hover { background: #eef2f5 !important; color: #93683E !important; }
         .leaflet-control-attribution {
             background: rgba(255,255,255,.92) !important;
             color: #52606b !important;
@@ -1046,12 +1069,12 @@
 
         /* LIGHT (a real light page: no dark photo, soft white cards) */
         html:not(.pre-dark) body:not(.dark-mode) {
-            background: linear-gradient(180deg, #F4F2FB 0%, #E5E1F2 100%) fixed;
-            --surface: rgba(255, 255, 255, 0.90);
+            background: linear-gradient(135deg, #F3F0E9 0%, #E7E2D8 52%, #DCD8CF 100%) fixed;
+            --surface: rgba(250, 248, 243, 0.94);
             --surface-hover: #FFFFFF;
-            --surface-active: #E7E3F4;
-            --surface-border: rgba(30, 30, 70, 0.10);
-            --surface-border-glow: rgba(30, 30, 70, 0.18);
+            --surface-active: #E6E0D5;
+            --surface-border: rgba(65, 59, 49, 0.12);
+            --surface-border-glow: rgba(65, 59, 49, 0.20);
             --shadow-layer-1: 0 1px 2px rgba(40, 30, 90, 0.08);
             --shadow-layer-2: 0 8px 24px -12px rgba(40, 30, 90, 0.22);
             --shadow-layer-3: 0 16px 40px -18px rgba(40, 30, 90, 0.24);
@@ -1059,12 +1082,12 @@
             --shadow-layer-5: 0 0 0 0 transparent;
             --shadow-layer-6: 0 0 0 0 transparent;
             --shadow-layer-7: 0 0 0 0 transparent;
-            --text-muted: #62628A;
-            --bg-tertiary: #FFFFFF;
+            --text-muted: #777166;
+            --bg-tertiary: #FAF8F3;
         }
-        html:not(.pre-dark) body:not(.dark-mode)::after { background: none; }
+        html:not(.pre-dark) body:not(.dark-mode)::after { background: radial-gradient(ellipse at 15% 0%, rgba(193, 139, 85, .08), transparent 48%); }
         html:not(.pre-dark) body:not(.dark-mode) .status-badge { color: #007A63; background: rgba(0, 184, 148, 0.12); border-color: rgba(0, 122, 99, 0.25); }
-        html:not(.pre-dark) body:not(.dark-mode) .leaflet-container { background: #E4E1F0; }
+        html:not(.pre-dark) body:not(.dark-mode) .leaflet-container { background: #E7E3DC; }
 
         /* ACCOUNT */
         .account { position: relative; }
@@ -1135,7 +1158,7 @@
             --surface: #FFFFFF;
             --surface-hover: #FFFFFF;
             --surface-active: #EFEDF8;
-            --bg-tertiary: #FFFFFF;
+            --bg-tertiary: #FAF8F3;
             --surface-border: rgba(30, 30, 70, 0.09);
         }
         html:not(.pre-dark) body:not(.dark-mode)::after { background: rgba(250, 249, 255, 0.93); }
@@ -1175,7 +1198,7 @@
             background: linear-gradient(145deg, #F5F6FC 0%, #E9EDF6 55%, #E4EAF3 100%) fixed !important;
             --bg-primary: #F5F6FC;
             --bg-secondary: #E9EDF6;
-            --bg-tertiary: #FFFFFF;
+            --bg-tertiary: #FAF8F3;
             --surface: #FFFFFF;
             --surface-hover: #F8FAFF;
             --surface-active: #E9EDF7;
@@ -1199,7 +1222,7 @@
     ============================================================ -->
     <div id="authGate" aria-live="polite">
         <span class="brand-logo gate-logo" aria-hidden="true"></span>
-        <div class="auth-gate-spinner" aria-hidden="true"></div>
+        <div class="waving-loader" role="status" aria-label="Loading"><span></span><span></span><span></span></div>
         <div class="auth-gate-text" id="authGateText">Checking your session…</div>
     </div>
 
