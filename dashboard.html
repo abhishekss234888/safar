@@ -1309,13 +1309,6 @@
             </div>
         </div>
 
-        <!-- FOOTER -->
-        <div class="footer-actions">
-            <button class="btn btn-primary" id="refreshBtn" aria-label="Refresh tracker data">
-                <i class="fa-solid fa-rotate"></i> Refresh
-            </button>
-        </div>
-
     </main>
 
     <!-- ============================================================
@@ -1417,7 +1410,6 @@
             themeIcon: $('themeIcon'),
             speedValue: $('speedValue'),
             speedCard: $('speedCard'),
-            refreshBtn: $('refreshBtn'),
             logoutBtn: $('logoutBtn'),
             accountBtn: $('accountBtn'),
             accountMenu: $('accountMenu'),
@@ -1657,28 +1649,6 @@
             dom.locateBtn.addEventListener('click', centerOnBus);
         }
 
-        // ============================================================
-        // 🔄 REFRESH BUTTON
-        // ============================================================
-        dom.refreshBtn.addEventListener('click', async () => {
-            const icon = dom.refreshBtn.querySelector('i');
-            icon.classList.add('fa-spin');
-            dom.refreshBtn.disabled = true;
-            try {
-                const snap = await get(ref(db, 'SmartSchoolBus/GPS'));
-                const gps = parseGpsPayload(snap.val());
-                if (gps) {
-                    state.latitude = gps.lat; state.longitude = gps.lng;
-                    updateMapLocation(gps.lat, gps.lng);
-                    centerOnBus();
-                    updateEta();
-                }
-            } catch (err) {
-                console.error('Refresh failed:', err);
-            } finally {
-                setTimeout(() => { icon.classList.remove('fa-spin'); dom.refreshBtn.disabled = false; }, 600);
-            }
-        });
 
         // ============================================================
         // 🎨 THEME TOGGLE EVENT
